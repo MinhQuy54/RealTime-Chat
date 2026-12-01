@@ -3,6 +3,8 @@ import { App as AntdApp, ConfigProvider } from 'antd'
 import { AuthProvider } from './context/AuthContext'
 import LoginPage from './page/LoginPage'
 import RegisterPage from './page/RegisterPage'
+import ProtectedRoute from './components/ProtectedRoute'
+import ChatPage from './page/ChatPage'
 
 function App() {
   return (
@@ -13,12 +15,15 @@ function App() {
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path='/register' element={<RegisterPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route path="/" element={<ChatPage />} />
+              </Route>
               <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>
       </AntdApp>
-    </ConfigProvider>
+    </ConfigProvider >
   )
 }
 
