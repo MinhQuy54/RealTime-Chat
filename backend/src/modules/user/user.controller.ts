@@ -1,34 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ResponseCommon } from 'src/common/dto/response.dto';
+import { CurrentUser } from 'src/modules/core/auth/decorators/current-user.decorator';
+import { SearchUserDto } from './dto/search-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 
-@Controller('user')
+@ApiTags('Users')
+@ApiBearerAuth()
+@Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.userService.create(createUserDto);
+  @Get('search')
+  async searchUsers(
+    @CurrentUser('userId') currentUserId: string,
+    @Query() query: SearchUserDto,
+  ) {
+    const users = await this.userService.searchUsers(currentUserId, query);
+    return ResponseCommon.ok(users, 'SEARCH_USERS_SUCCESS');
   }
 
-  @Get()
-  findAll() {
-    return this.userService.findAll();
+  @Patch('me')
+  async updateMe(
+    @CurrentUser('userId') currentUserId: string,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    const profile = await this.userService.updateMyProfile(currentUserId, dto);
+    return ResponseCommon.ok(profile, 'UPDATE_PROFILE_SUCCESS');
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(+id, updateUserDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userService.remove(+id);
+  async getUserProfile(@Param('id', ParseUUIDPipe) id: string) {
+    const profile = await this.userService.getPublicProfile(id);
+    return ResponseCommon.ok(profile, 'GET_USER_PROFILE_SUCCESS');
   }
 }
