@@ -17,6 +17,10 @@ export enum ConversationType {
 }
 
 @Entity('conversations')
+@Index('idx_conversations_direct_key', ['directKey'], {
+  unique: true,
+  where: "type = 'direct' AND direct_key IS NOT NULL"
+})
 export class Conversation extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -34,7 +38,10 @@ export class Conversation extends BaseEntity {
   @Column({ name: 'avatar_url', type: 'varchar', nullable: true })
   avatarUrl?: string;
 
-  // --- DENORMALIZATION (Tối ưu truy vấn danh sách hội thoại) ---
+  @Column({ name: 'direct_key', type: 'varchar', length: 80, nullable: true })
+  directKey?: string | null;
+
+  // DENORMALIZATION 
   @Column({ name: 'last_message_id', type: 'uuid', nullable: true })
   lastMessageId?: string;
 
@@ -46,7 +53,6 @@ export class Conversation extends BaseEntity {
   @JoinColumn({ name: 'last_message_id' })
   lastMessage?: Message;
 
-  // Quan hệ
   @OneToMany(() => ConversationMember, (member) => member.conversation)
   members: ConversationMember[];
 

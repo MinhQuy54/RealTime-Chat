@@ -17,6 +17,9 @@ export enum MemberRole {
 
 @Entity('conversation_members')
 @Index(['conversationId', 'userId'], { unique: true })
+@Index('idx_conversation_members_user_active', ['userId', 'conversationId'], {
+  where: 'left_at IS NULL',
+})
 export class ConversationMember extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -42,7 +45,6 @@ export class ConversationMember extends BaseEntity {
   @Column({ name: 'left_at', type: 'timestamptz', nullable: true })
   leftAt?: Date;
 
-  // Quan hệ
   @ManyToOne(() => Conversation, (c) => c.members, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'conversation_id' })
   conversation: Conversation;

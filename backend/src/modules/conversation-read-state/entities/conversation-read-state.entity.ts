@@ -29,6 +29,9 @@ export class ConversationReadState extends BaseEntity {
   @Column({ name: 'read_at', type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   readAt: Date;
 
+  @Column({ name: 'unread_count', type: 'int', default: 0 })
+  unreadCount: number;
+
   @ManyToOne(() => Conversation, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'conversation_id' })
   conversation: Conversation;
